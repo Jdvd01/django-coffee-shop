@@ -10,6 +10,7 @@ class Product(models.Model):
     photo = models.ImageField(
         upload_to="logos", null=True, blank=True, verbose_name="foto"
     )
+    created_at = models.DateField(verbose_name="Fecha de creacion", auto_now=True)
 
     def __str__(self):
         return self.name
