@@ -1,3 +1,7 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
 Aca el form 
 
 <form action="{% url "add_product" %}" method="post">
@@ -5,3 +9,5 @@ Aca el form
     {{form.as_p}}
     <button type="submit">Agregar</button>
 </form>
+
+{% endblock content %}

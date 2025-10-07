@@ -1,18 +1,21 @@
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Productos</title>
-	</head>
-	<body>
-		<h3>Lista de productos</h3>
-		<ul>
-			{% for product in products_list %}
-			<li>{{product.name}}</li>
+{% extends 'base.html' %} {% block content %}
 
-			{% empty %}
-			<li>No hay productos disponibles</li>
-			{% endfor %}
-		</ul>
-	</body>
-</html>
+<h1>Lista de productos</h1>
+<ul>
+	{% for product in products_list %}
+	<li>
+		{{product.name}}
+		<p>{{product.price}} $</p>
+
+		{% if product.photo %}
+		<img
+			src="{{product.photo.url}}"
+			alt="{{product.name}}"
+			style="max-height: 100px"
+		/>
+		{% endif %}
+	</li>
+	{% endfor %}
+</ul>
+
+{% endblock content %}
