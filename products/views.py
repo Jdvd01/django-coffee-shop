@@ -1,6 +1,9 @@
 from django.urls import reverse_lazy
 from django.views.generic import FormView, TemplateView
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from .serializers import ProductSerializer
 from .forms import ProductForm
 
 from .models import Product
@@ -25,3 +28,14 @@ class ProductFormView(FormView):
     def form_valid(self, form):
         form.save()
         return super().form_valid(form)
+
+
+class ProductListAPI(APIView):
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request):
+        products = Product.objects.all()
+        serializer = ProductSerializer(products, many=True)
+        print(serializer)
+        return Response(serializer.data)
