@@ -2,6 +2,14 @@ from django.urls import reverse_lazy
 from django.views.generic import DetailView, CreateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 
+from rest_framework import status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.authentication import SessionAuthentication, BasicAuthentication
+from rest_framework.permissions import IsAuthenticated
+
+from orders.serializers import OrderProductSerializer, OrderSerializer
+
 from .forms import OrderProductForm
 from .models import Order
 
@@ -30,3 +38,31 @@ class CreateOrderProductView(LoginRequiredMixin, CreateView):
         form.instance.quantity = 1
         form.save()
         return super().form_valid(form)
+
+
+class OrderAPIView(APIView):
+    authentication_classes = [SessionAuthentication, BasicAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, format=None):
+        try:
+            single_order = Order.objects.filter(
+                is_active=True, user=request.user
+            ).first()
+            serializer = OrderSerializer(single_order)
+            return Response(serializer.data)
+
+        except Exception as error:
+            return Response(
+                {"msg": "Order was not found"}, status=status.HTTP_404_NOT_FOUND
+            )
+
+
+class OrderProductAPIView(APIView):
+    def post(self, request):
+        serializer = OrderProductSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"msg": "Order Created"}, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
