@@ -2,6 +2,7 @@ from django.urls import reverse_lazy
 from django.views.generic import FormView, TemplateView
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework import status
 
 from .serializers import ProductSerializer
 from .forms import ProductForm
@@ -34,8 +35,27 @@ class ProductListAPI(APIView):
     authentication_classes = []
     permission_classes = []
 
-    def get(self, request):
+    def get(self, request, pk=None, format=None):
+        id = pk
+
+        if id is not None:
+            try:
+                single_product = Product.objects.get(id=id)
+                serializer = ProductSerializer(single_product)
+                return Response(serializer.data)
+            except Exception as error:
+                return Response(
+                    {"msg": "Product Was not found"}, status=status.HTTP_404_NOT_FOUND
+                )
+
         products = Product.objects.all()
         serializer = ProductSerializer(products, many=True)
-        print(serializer)
         return Response(serializer.data)
+
+    def post(self, request):
+        serializer = ProductSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"msg": "Product Created"}, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
